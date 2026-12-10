@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.1
+- FIXED: header "हिं" button did nothing (its function name clashed with the browser's own `lang`). Now renamed; real click tested.
+- Europa AI: "Summary" now uses the full article (4-5 bullets). "Report" is longer (about 220-300 words); if the page is short or blocked it also uses what other outlets reported and lists them as sources.
+- AI errors now show the real reason (for example `groq 401`). Groq falls back to a second model if the first fails.
+- New `/admin/test?token=ADMIN_TOKEN` checks Groq, Tavily and Sarvam keys with one tiny call each.
+
 ## v4
 - New look: clean header (logo + actions, categories below), professional loading screen, new LIVE / BREAKING ticker, refined cards.
 - Breaking news badge. Strict categories (each tab shows only its own news). Smarter duplicate removal (works for Hindi too).

@@ -25,7 +25,8 @@ Cloudflare Worker news site.
 - **Fresh news**: every visit/refresh asks the server again. Stories you have not seen yet are shown first.
 - **Hindi**: Hindi sources + English stories translated with Workers AI (12 new per run). The choice is remembered. English-only stories never appear in the Hindi list.
 - **Rates** (gold 24K/22K per 10 g, silver per kg): Tavily search, a number is used only when 2+ sources agree. Cached 6 hours in D1. If a refresh fails, the last confirmed rate stays.
-- **Europa AI** (login needed, 30 uses per user per day, answers cached 3 days): "Explain simply" and "Europa AI Report". The report is written in 2 steps: Tavily reads the page, Groq lists the facts, then Groq writes a new short report from the facts only. Source name and link are always shown.
+- **Check keys**: open `/admin/test?token=ADMIN_TOKEN`. It shows `ok` or the exact error for Groq, Tavily and Sarvam.
+- **Europa AI** (login needed, 60 uses per user per day, answers cached 3 days): "Explain simply" and "Europa AI Report". The report is written in 2 steps: Tavily reads the page, Groq lists the facts, then Groq writes a new short report from the facts only. Source name and link are always shown.
 - **Today's Newsroom**: at 05:30 IST the top 5 stories are written as a short script (Groq, own words, source named) and turned into audio (Sarvam). It is shown on the site only from 6 AM to 12 PM IST. Test it any time with `/admin/newsroom?token=ADMIN_TOKEN&force=1` (it shows on the site only inside 6 AM-12 PM IST).
 - **Ads**: from GitHub `ads/ads.json`. First ad at 5 s, then every 3 minutes (`AD_EVERY` in `index.html`). Skip after 3 s, auto close at 5 s.
 

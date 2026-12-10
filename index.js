@@ -182,7 +182,7 @@ html[lang=hi] body{font-family:'Noto Sans Devanagari',var(--bd)}
   <nav id="tabs" aria-label="Categories"></nav>
   <div class="acts">
     <button class="ib lk" onclick="go('search')" aria-label="Search with Europa AI"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-    <button class="ib" onclick="lang()" aria-label="Language" id="lb" style="font-size:12px;font-weight:700">हिं</button>
+    <button class="ib" onclick="toggleLang()" aria-label="Language" id="lb" style="font-size:12px;font-weight:700">हिं</button>
     <button class="ib" onclick="theme()" aria-label="Theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
     <button class="ib" onclick="acct()" aria-label="Account" id="acb"></button>
   </div>
@@ -225,7 +225,7 @@ const ADS_BASE='https://raw.githubusercontent.com/ayushonlyyy/Europa-live/main/a
 const AD_FIRST=5000, AD_EVERY=180000, AD_SKIP=3000, AD_AUTO=5000; /* first ad at 5s, then every 3 minutes */
 const CATS=[['all','All','सभी'],['india','India','भारत'],['world','World','विश्व'],['tech','Technology','तकनीक'],['business','Business','व्यापार'],['sports','Sports','खेल'],['entertainment','Entertainment','मनोरंजन']];
 const T={'Disclaimer':'यह खबर दूसरी वेबसाइटों से ली गई है। यूरोपा लाइव इसके असली या सही होने की गारंटी नहीं देता।',Home:'होम',Search:'खोजें',Saved:'सहेजे गए',Profile:'प्रोफ़ाइल',Latest:'ताज़ा','Saved stories':'सहेजी गई खबरें','Summary with Europa AI':'यूरोपा AI सारांश','Original source':'मूल स्रोत','Related news':'संबंधित खबरें','Europa AI Top 5':'यूरोपा AI टॉप 5','Europa AI Pulse':'यूरोपा AI पल्स','Also covered by':'इनमें भी','Fast read':'तेज़ पढ़ें','Quick Read':'क्विक रीड',min:'मिनट',
-'Breaking':'ब्रेकिंग','LIVE':'लाइव',"Today's Newsroom":'आज का न्यूज़रूम','Top 5 stories, in audio':'टॉप 5 खबरें, ऑडियो में','Play':'सुनें','Pause':'रोकें','Explain simply':'आसान भाषा में','Europa AI Report':'यूरोपा AI रिपोर्ट','Account':'खाता','Sign out':'लॉग आउट','Preferences':'पसंद','Language':'भाषा','Theme':'थीम','Dark':'डार्क','Light':'लाइट','Text size':'अक्षर का आकार','My categories':'मेरी पसंद की श्रेणियाँ','Reading goal':'पढ़ने का लक्ष्य','Library':'लाइब्रेरी','Recently read':'हाल में पढ़ी','Clear':'हटाएँ','Data':'डेटा','Delete account':'खाता हटाएँ','About':'जानकारी','Today':'आज','Saved ':'सहेजी','Streak':'लगातार दिन','Read':'पढ़ी','Save':'सेव','Your name':'आपका नाम','Open':'खोलें','Clear offline data':'ऑफ़लाइन डेटा हटाएँ','Nothing read yet':'अभी कुछ नहीं पढ़ा','Source':'स्रोत','Read original':'मूल खबर पढ़ें','Written by AI from the reported facts. It can contain mistakes.':'यह AI ने खबर के तथ्यों से लिखा है। इसमें गलतियाँ हो सकती हैं।','Only 1 source so far, not confirmed':'अभी सिर्फ 1 स्रोत, पुष्टि नहीं','sources report this':'स्रोत यही बता रहे हैं','Member since':'सदस्य','Thinking…':'सोच रहा है…','Choose what you like. These tabs move to the front.':'जो पसंद हो चुनें। ये टैब आगे आ जाएँगे।'};
+'Breaking':'ब्रेकिंग','LIVE':'लाइव',"Today's Newsroom":'आज का न्यूज़रूम','Top 5 stories, in audio':'टॉप 5 खबरें, ऑडियो में','Play':'सुनें','Pause':'रोकें','Explain simply':'आसान भाषा में','Europa AI Report':'यूरोपा AI रिपोर्ट','Account':'खाता','Sign out':'लॉग आउट','Preferences':'पसंद','Language':'भाषा','Theme':'थीम','Dark':'डार्क','Light':'लाइट','Text size':'अक्षर का आकार','My categories':'मेरी पसंद की श्रेणियाँ','Reading goal':'पढ़ने का लक्ष्य','Library':'लाइब्रेरी','Recently read':'हाल में पढ़ी','Clear':'हटाएँ','Data':'डेटा','Delete account':'खाता हटाएँ','About':'जानकारी','Today':'आज','Saved ':'सहेजी','Streak':'लगातार दिन','Read':'पढ़ी','Save':'सेव','Your name':'आपका नाम','Open':'खोलें','Clear offline data':'ऑफ़लाइन डेटा हटाएँ','Nothing read yet':'अभी कुछ नहीं पढ़ा','Source':'स्रोत','Read original':'मूल खबर पढ़ें','Written by AI from the reported facts. It can contain mistakes.':'यह AI ने खबर के तथ्यों से लिखा है। इसमें गलतियाँ हो सकती हैं।','Only 1 source so far, not confirmed':'अभी सिर्फ 1 स्रोत, पुष्टि नहीं','sources report this':'स्रोत यही बता रहे हैं','Member since':'सदस्य','Thinking…':'सोच रहा है…','Limited details were available, so this report is short.':'इस खबर की जानकारी कम मिली, इसलिए रिपोर्ट छोटी है।','Choose what you like. These tabs move to the front.':'जो पसंद हो चुनें। ये टैब आगे आ जाएँगे।'};
 let hi0=0;const t=k=>(hi0&&T[k])||k;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -242,7 +242,7 @@ function theme(){setTheme(!document.body.classList.contains('light'))}
 function setTheme(l){document.body.classList.toggle('light',l);LS.s('el_theme',l?'l':'d');if(view==='acct')render()}
 if(LS.g('el_theme','d')==='l')document.body.classList.add('light');
 /* the chosen language is remembered, so the site opens in Hindi next time too */
-function lang(){setLang(!hi)}
+function toggleLang(){setLang(!hi)}
 function setLang(h){if(h===hi)return;hi=h;hi0=h;LS.s('el_lang',hi?'hi':'en');document.documentElement.lang=hi?'hi':'en';tabs();lbls();$('lb').textContent=hi?'EN':'हिं';kw='';stopNR();NR=null;toast(hi?'हिंदी चुनी गई':'English selected');window._feed=null;loadNR();if(view==='acct')render();else go(view==='home'?'home':view==='saved'?'saved':'home')}
 function lbls(){document.querySelectorAll('[data-t]').forEach(e=>{e._o=e._o||e.textContent;e.textContent=t(e.dataset.t)===e.dataset.t?e._o:t(e.dataset.t)})}
 function favs(){return LS.g('el_fav',[])}
@@ -364,19 +364,27 @@ async function showA(a){cur=a;a._t=clean(a.description);addHist(a);const rel=ded
  $('rd').style.setProperty('--fs',fs+'px');
  $('rd').innerHTML=\`<div class="rh"><button class="ib" onclick="closeA()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="acts"><button class="ib" onclick="fsz(-1)" aria-label="Smaller text" style="font-size:12px;font-weight:700">A-</button><button class="ib" onclick="fsz(1)" aria-label="Larger text" style="font-size:15px;font-weight:700">A+</button><button class="ib" onclick="listen()" id="lsn" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7"/></svg></button><button class="ib" onclick="mark('\${esc(a.article_id)}')" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="ib" onclick="share()" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></div>
  <article class="art"><div class="kick">\${esc(catName(a.category))}<i></i>\${esc(a.source_name||host(a.link))}<i></i><em>\${ago(a.pubDate)}</em></div><h1>\${esc(a.title)}</h1>\${flag}\${a.image_url?\`<div class="im"><img src="\${esc(a.image_url)}" alt="" onerror="this.parentNode.remove()"/></div>\`:''}
- <div class="row"><button class="pill" onclick="ai()">✦ \${t('Summary with Europa AI')}</button><button class="pill" id="b_simple" onclick="aiCall('simple')">✦ \${t('Explain simply')}</button><button class="pill" id="b_article" onclick="aiCall('article')">✦ \${t('Europa AI Report')}</button><a class="pill" style="display:grid;place-items:center" href="\${esc(a.link)}" target="_blank" rel="noopener">\${t('Original source')} ↗</a></div><div id="ai"></div><div id="ai2"></div>
+ <div class="row"><button class="pill" id="b_sum" onclick="ai()">✦ \${t('Summary with Europa AI')}</button><button class="pill" id="b_simple" onclick="aiCall('simple')">✦ \${t('Explain simply')}</button><button class="pill" id="b_article" onclick="aiCall('article')">✦ \${t('Europa AI Report')}</button><a class="pill" style="display:grid;place-items:center" href="\${esc(a.link)}" target="_blank" rel="noopener">\${t('Original source')} ↗</a></div><div id="ai"></div><div id="ai2"></div>
  <div class="body"><p>\${esc(a._t)}</p></div><p class="disc" style="margin:0 0 6px">\${hi?T.Disclaimer:'Source: '+esc(a.source_name||host(a.link))+'. This news is taken from that website. We do not guarantee it is real or accurate.'}</p>\${rel.length?\`<div class="sec" style="margin-top:30px">\${t('Related news')}</div><div class="grid">\${rel.map(x=>card(x)).join('')}</div>\`:''}</article>\`;
  $('rd').classList.add('on');$('rd').scrollTop=0;document.body.style.overflow='hidden';reveal()}
-function ai(){const t=cur._t||clean(cur.description),s=summarize(t),g=tagsOf(t),f=facts(t);
- $('ai').innerHTML=\`<div class="ai"><h4>Summary with Europa AI</h4>\${s.length?'<ul>'+s.map(x=>\`<li>\${esc(x)}</li>\`).join('')+'</ul>':'<p>Not enough text to summarise.</p>'}<div style="margin-top:10px">\${g.map(x=>\`<span class="chip">#\${esc(x)}</span>\`).join('')}</div>\${f.length?\`<div class="fx"><b>Quick facts:</b> \${f.map(esc).join(' · ')}</div>\`:''}</div>\`}
+function aiLocal(){const t=cur._t||clean(cur.description),s=summarize(t),g=tagsOf(t),f=facts(t);
+ $('ai').innerHTML=\`<div class="ai"><h4>\${t0('Summary with Europa AI')}</h4>\${s.length?'<ul>'+s.map(x=>\`<li>\${esc(x)}</li>\`).join('')+'</ul>':'<p>Not enough text to summarise.</p>'}<div style="margin-top:10px">\${g.map(x=>\`<span class="chip">#\${esc(x)}</span>\`).join('')}</div>\${f.length?\`<div class="fx"><b>Quick facts:</b> \${f.map(esc).join(' · ')}</div>\`:''}</div>\`}
+const t0=k=>t(k);
+const dots=h=>\`<div class="ai"><h4>\${h}</h4><div class="dots"><i></i><i></i><i></i></div></div>\`;
+async function aiFetch(mode,a){const tk=await idToken();if(!tk)throw new Error(hi?'पहले लॉग इन करें':'Please sign in again');
+ const r=await fetch(W+'/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode,lang:hi?'hi':'en',url:a.link,title:a.title,description:a._t||a.description,source:a.source_name})});
+ const d=await r.json().catch(()=>({}));if(!d.success){const e=new Error(d.error||'Something went wrong');e.detail=d.detail;throw e}return d}
+async function ai(){const a=cur,btn=$('b_sum');if(btn)btn.disabled=true;$('ai').innerHTML=dots(t('Summary with Europa AI'));
+ try{const d=await aiFetch('summary',a);if(cur!==a)return;const g=tagsOf(a._t+' '+d.points.join(' ')),f=facts(a._t+' '+d.points.join(' '));
+  $('ai').innerHTML=\`<div class="ai"><h4>\${t('Summary with Europa AI')}</h4><ul>\${d.points.map(x=>\`<li>\${esc(x)}</li>\`).join('')}</ul><div style="margin-top:10px">\${g.map(x=>\`<span class="chip">#\${esc(x)}</span>\`).join('')}</div>\${f.length?\`<div class="fx"><b>\${hi?'मुख्य आँकड़े':'Quick facts'}:</b> \${f.map(esc).join(' · ')}</div>\`:''}</div>\`}
+ catch(e){if(cur===a)aiLocal()}
+ if(btn)btn.disabled=false}
 /* Europa AI (Groq, through our server): "Explain simply" and "Europa AI Report" (own-words report from the facts) */
-async function aiCall(mode){if(!need())return;const a=cur,btn=$('b_'+mode),box=$('ai2');btn.disabled=true;
- box.innerHTML=\`<div class="ai"><h4>\${mode==='simple'?t('Explain simply'):t('Europa AI Report')}</h4><div class="dots"><i></i><i></i><i></i></div></div>\`;
- try{const tk=await idToken();const r=await fetch(W+'/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode,lang:hi?'hi':'en',url:a.link,title:a.title,description:a._t||a.description,source:a.source_name})});const d=await r.json();
-  if(cur!==a)return;if(!d.success)throw new Error(d.error||'failed');
+async function aiCall(mode){if(!need())return;const a=cur,btn=$('b_'+mode),box=$('ai2'),h=mode==='simple'?t('Explain simply'):t('Europa AI Report');btn.disabled=true;box.innerHTML=dots(h);
+ try{const d=await aiFetch(mode,a);if(cur!==a)return;
   const paras=String(d.text).split(/\\n+/).filter(Boolean).map(p=>\`<p>\${esc(p)}</p>\`).join('');
-  box.innerHTML=mode==='simple'?\`<div class="ai"><h4>\${t('Explain simply')}</h4>\${paras}</div>\`:\`<div class="ai"><h4>\${t('Europa AI Report')}</h4><h3>\${esc(d.headline||a.title)}</h3>\${paras}<div class="src">\${t('Source')}: \${esc(a.source_name||host(a.link))} · <a href="\${esc(a.link)}" target="_blank" rel="noopener">\${t('Read original')} ↗</a></div><div class="note">\${t('Written by AI from the reported facts. It can contain mistakes.')}</div></div>\`}
- catch(e){if(cur===a)box.innerHTML=\`<div class="ai"><p style="color:var(--live);font-size:14px">\${esc(e.message||'Something went wrong')}</p></div>\`}
+  box.innerHTML=mode==='simple'?\`<div class="ai"><h4>\${h}</h4>\${paras}</div>\`:\`<div class="ai"><h4>\${h}</h4><h3>\${esc(d.headline||a.title)}</h3>\${paras}<div class="src">\${t('Source')}: \${esc(a.source_name||host(a.link))}\${d.sources&&d.sources.length?' · '+(hi?'अन्य':'Also')+': '+d.sources.map(esc).join(', '):''} · <a href="\${esc(a.link)}" target="_blank" rel="noopener">\${t('Read original')} ↗</a></div><div class="note">\${d.thin?t('Limited details were available, so this report is short.')+' ':''}\${t('Written by AI from the reported facts. It can contain mistakes.')}</div></div>\`}
+ catch(e){if(cur===a)box.innerHTML=\`<div class="ai"><p style="color:var(--live);font-size:14px">\${esc(e.message||'Something went wrong')}</p>\${e.detail?\`<div class="note">\${esc(e.detail)}</div>\`:''}</div>\`}
  btn.disabled=false}
 function fsz(d){setFs(fs+d*2)}
 function setFs(v){fs=Math.min(26,Math.max(15,v));LS.s('el_fs',fs);$('rd').style.setProperty('--fs',fs+'px')}
@@ -572,6 +580,12 @@ export default {
       // AAJ KA NEWSROOM (top 5 audio, 6 AM–12 PM IST)
       if (path === '/newsroom') {
         return await handleNewsroom(url, env);
+      }
+
+      // ADMIN: test all API keys (needs secret ADMIN_TOKEN)
+      if (path === '/admin/test') {
+        if (!env.ADMIN_TOKEN || url.searchParams.get('token') !== env.ADMIN_TOKEN) return jsonResponse({ success: false, error: 'Route not found' }, 404);
+        return jsonResponse(await adminTest(env));
       }
 
       // ADMIN: build today's newsroom now (needs secret ADMIN_TOKEN)
@@ -1154,13 +1168,25 @@ async function tavilyExtract(env, url) {
 }
 async function groqChat(env, messages, opt) {
   opt = opt || {};
-  const body = { model: env.GROQ_MODEL || 'llama-3.3-70b-versatile', messages, temperature: opt.temp == null ? 0.3 : opt.temp, max_tokens: opt.max || 700 };
-  const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.GROQ_API_KEY }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
-  let r = await call(opt.json ? { ...body, response_format: { type: 'json_object' } } : body);
-  if (!r.ok && opt.json && r.status === 400) r = await call(body); // some models have no JSON mode: retry as plain text
-  if (!r.ok) throw new Error('groq ' + r.status);
-  const d = await r.json();
-  return ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+  const models = [env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+  let lastErr = new Error('groq: no model');
+  for (const model of models) {
+    const body = { model, messages, temperature: opt.temp == null ? 0.3 : opt.temp, max_tokens: opt.max || 700 };
+    const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + String(env.GROQ_API_KEY || '').trim() }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
+    try {
+      let r = await call(opt.json ? { ...body, response_format: { type: 'json_object' } } : body);
+      if (!r.ok && opt.json && r.status === 400) r = await call(body); // no JSON mode on this model: retry as plain text
+      if (!r.ok) throw new Error('groq ' + r.status + ' ' + model + ': ' + (await r.text()).slice(0, 160));
+      const d = await r.json();
+      const out = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+      if (!out) throw new Error('groq empty ' + model);
+      return out;
+    } catch (e) {
+      lastErr = e;
+      if (/groq (401|403)/.test(e.message)) break; // wrong key: the next model will not help
+    }
+  }
+  throw lastErr;
 }
 function parseJSONLoose(s) {
   try { return JSON.parse(s); } catch (e) { /* fall through */ }
@@ -1257,9 +1283,29 @@ async function handleRates(env) {
   }
 }
 
-// ══ EUROPA AI (Groq): own-words report + simple explanation ═══════════════════
-const AI_DAILY_LIMIT = 30;
+// ══ EUROPA AI (Groq): summary, simple explanation, own-words report ═══════════
+const AI_DAILY_LIMIT = 60;
 const LANG_NAME = { hi: 'simple Hindi in Devanagari script (easy everyday words)', en: 'simple, clear English' };
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+// Collect the text we write from: the page itself (Tavily extract). If it is short or blocked, also
+// use what other outlets reported about the same story (Tavily search). Returns {text, used, thin}.
+async function gatherMaterial(env, url, title, desc) {
+  let page = '';
+  if (env.TAVILY_API_KEY) { try { page = await tavilyExtract(env, url); } catch (e) { page = ''; } }
+  if (page.length >= 900) return { text: page.slice(0, 8000), used: [], thin: false };
+  let others = '', used = [];
+  if (env.TAVILY_API_KEY) {
+    try {
+      const d = await tavilySearch(env, title, 6);
+      const me = hostOf(url);
+      const rs = (d.results || []).filter((r) => r.content && r.content.length > 80);
+      others = rs.map((r) => '[' + hostOf(r.url) + '] ' + r.content.slice(0, 900)).join('\n\n');
+      used = [...new Set(rs.map((r) => hostOf(r.url)).filter((h) => h && h !== me))].slice(0, 4);
+    } catch (e) { /* ignore */ }
+  }
+  const text = [page, desc, others].filter(Boolean).join('\n\n').slice(0, 8000);
+  return { text, used, thin: text.length < 700 };
+}
 async function handleAI(request, env) {
   if (request.method !== 'POST') return jsonResponse({ success: false, error: 'Use POST' }, 405);
   const user = await verifyFirebase(request);
@@ -1267,12 +1313,12 @@ async function handleAI(request, env) {
   if (!env.GROQ_API_KEY) return jsonResponse({ success: false, error: 'AI is not set up yet' }, 500);
   let b;
   try { b = await request.json(); } catch (e) { return jsonResponse({ success: false, error: 'Bad request' }, 400); }
-  const mode = b.mode === 'simple' ? 'simple' : 'article';
+  const mode = b.mode === 'simple' ? 'simple' : b.mode === 'summary' ? 'summary' : 'article';
   const lang = b.lang === 'hi' ? 'hi' : 'en';
   const url = String(b.url || '').slice(0, 600), title = String(b.title || '').slice(0, 300), desc = String(b.description || '').slice(0, 900);
   if (!/^https?:\/\//.test(url) || !title) return jsonResponse({ success: false, error: 'Missing story' }, 400);
   await ensureTable(env);
-  const ck = 'ai|' + mode + '|' + lang + '|' + canon(url);
+  const ck = 'ai2|' + mode + '|' + lang + '|' + canon(url);
   const hit = await kvGet(env, ck);
   if (hit && Date.now() - hit.t < 3 * 864e5) return jsonResponse({ ...JSON.parse(hit.v), cached: true });
   if (!(await useQuota(env, user.sub, AI_DAILY_LIMIT))) return jsonResponse({ success: false, error: 'Daily AI limit reached. Try again tomorrow.' }, 429);
@@ -1282,33 +1328,48 @@ async function handleAI(request, env) {
       const text = await groqChat(env, [
         { role: 'system', content: 'You explain news to ordinary readers. Write in ' + LANG_NAME[lang] + '. Exactly 3 short sentences: what happened, who is involved, why it matters. Use ONLY the facts given. Add no name, number or cause that is not in the input. If the input is thin, say so in one short sentence instead of guessing. No headings, no lists.' },
         { role: 'user', content: 'Title: ' + title + '\nDetails: ' + desc },
-      ], { max: 260, temp: 0.2 });
+      ], { max: 300, temp: 0.2 });
       out = { success: true, mode, lang, text };
+    } else if (mode === 'summary') {
+      const m = await gatherMaterial(env, url, title, desc);
+      const raw = await groqChat(env, [
+        { role: 'system', content: 'Summarise the news text as 4 to 5 bullet points in ' + LANG_NAME[lang] + '. Each bullet is one short sentence (max 25 words) with a different key fact. Use ONLY facts in the text; add nothing. Output only the bullets, one per line, each starting with "- ".' },
+        { role: 'user', content: 'Title: ' + title + '\n\n' + m.text },
+      ], { max: 500, temp: 0.2 });
+      const points = raw.split('\n').map((x) => x.replace(/^[\s\-•*\d.)]+/, '').trim()).filter((x) => x.length > 15).slice(0, 6);
+      if (!points.length) throw new Error('empty summary');
+      out = { success: true, mode, lang, points, thin: m.thin };
     } else {
-      let src = '';
-      if (env.TAVILY_API_KEY) { try { src = await tavilyExtract(env, url); } catch (e) { src = ''; } }
-      const thin = src.length < 400;
-      const material = thin ? 'Title: ' + title + '\n' + desc : src.slice(0, 6000);
+      const m = await gatherMaterial(env, url, title, desc);
       // step 1: only the facts
       const facts = await groqChat(env, [
-        { role: 'system', content: 'Extract ONLY verifiable facts from the news text: who, what, when, where, numbers, outcomes. Return a numbered list, max 12 short plain statements, in English. Do not copy sentences. Skip menus, ads, opinions.' },
-        { role: 'user', content: material },
-      ], { max: 600, temp: 0 });
-      // step 2: new text from the facts only
+        { role: 'system', content: 'Extract ONLY verifiable facts from the news material: who, what, when, where, numbers, reactions, background, what happens next. Return a numbered list of up to 20 short plain statements, in English. Do not copy sentences. Skip menus, ads and opinions.' },
+        { role: 'user', content: 'Title: ' + title + '\n\n' + m.text },
+      ], { max: 900, temp: 0 });
+      // step 2: a new, fuller report from the facts only
       const raw = await groqChat(env, [
-        { role: 'system', content: 'You are a news writer for Europa Live. From the FACTS below write one ORIGINAL news report in ' + LANG_NAME[lang] + '. Length: ' + (thin ? '60-90' : '110-150') + ' words, 2-3 short paragraphs. Use your own words and your own order; never copy phrases from any source. Use ONLY the listed facts: add no name, number, cause, quote or background that is not listed. Neutral tone. Do not mention the source. Return JSON: {"headline":"...","body":"..."}.' },
+        { role: 'system', content: 'You are a news writer for Europa Live. From the FACTS below write one ORIGINAL news report in ' + LANG_NAME[lang] + '. Length: ' + (m.thin ? 'about 90-130' : 'about 220-300') + ' words in ' + (m.thin ? '2-3' : '4-5') + ' short paragraphs: start with the main event, then details, background and what happens next. Use your own words and your own order; never copy phrases from any source. Use ONLY the listed facts: add no name, number, cause, quote or background that is not listed. Neutral tone. Do not mention sources. Return JSON: {"headline":"...","body":"paragraphs separated by \\n\\n"}.' },
         { role: 'user', content: 'FACTS:\n' + facts },
-      ], { max: 700, temp: 0.4, json: true });
+      ], { max: 1300, temp: 0.4, json: true });
       const j = parseJSONLoose(raw);
       if (!j || !j.body) throw new Error('bad ai output');
-      out = { success: true, mode, lang, headline: String(j.headline || title).slice(0, 200), text: String(j.body).trim(), thin };
+      out = { success: true, mode, lang, headline: String(j.headline || title).slice(0, 200), text: String(j.body).trim(), thin: m.thin, sources: m.used };
     }
     await kvSet(env, ck, JSON.stringify(out));
     return jsonResponse(out);
   } catch (err) {
     console.error('AI Error:', err.message);
-    return jsonResponse({ success: false, error: 'AI could not finish this. Please try again.' }, 502);
+    return jsonResponse({ success: false, error: 'AI could not finish this. Please try again.', detail: String(err.message).slice(0, 180) }, 502);
   }
+}
+// ADMIN: checks every key with one tiny real call each, shows the exact error (needs ADMIN_TOKEN)
+async function adminTest(env) {
+  const out = {};
+  try { out.groq = 'ok: ' + (await groqChat(env, [{ role: 'user', content: 'Say OK' }], { max: 5 })); } catch (e) { out.groq = 'FAILED: ' + e.message; }
+  try { const d = await tavilySearch(env, 'India news today', 2); out.tavily_search = 'ok: ' + (d.results || []).length + ' results'; } catch (e) { out.tavily_search = 'FAILED: ' + e.message; }
+  try { const t = await tavilyExtract(env, 'https://www.bbc.com/news'); out.tavily_extract = 'ok: ' + t.length + ' chars'; } catch (e) { out.tavily_extract = 'FAILED: ' + e.message; }
+  try { const a = await sarvamTTS(env, 'Hello', 'en'); out.sarvam = 'ok: ' + a.length + ' base64 chars'; } catch (e) { out.sarvam = 'FAILED: ' + e.message; }
+  return out;
 }
 
 // ══ AAJ KA NEWSROOM: top 5 stories as audio, built once a day (05:30 IST), shown 6 AM–12 PM IST ═══
