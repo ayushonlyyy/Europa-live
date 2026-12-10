@@ -288,6 +288,8 @@ function merge(list) {
     return { id: hid(canon(b.url)), title: b.title, description: b.description, url: b.url, image: b.image, source: b.source, category: cat, sec, lang: b.lang, publishedAt: newest.publishedAt, also: srcs.filter((s) => s !== b.source), cnt: srcs.length, brk, tr: b.tr ? 1 : undefined };
   });
 }
+// Hindi list rule: the title must really be Hindi (Devanagari)
+const isHindi = (a) => a.lang === 'hi' && /[\u0900-\u097F]/.test(a.title);
 const fresh = (l) => l.filter((a) => Date.now() - Date.parse(a.publishedAt) < 3 * 864e5);
 // EN → HI with Workers AI, max TRANSLATE_PER_RUN new per run; reuses earlier translations by URL.
 // Items that could not be translated are NOT returned (they must never appear in the Hindi list).
@@ -332,10 +334,10 @@ async function refresh(env, minute) {
   const old = {};
   for (const r of rows.results || []) old[r.lang] = r.data;
   const prevEn = old.en ? JSON.parse(old.en).items : [];
-  const prevHi = (old.hi ? JSON.parse(old.hi).items : []).filter((a) => a.lang === 'hi');
+  const prevHi = (old.hi ? JSON.parse(old.hi).items : []).filter(isHindi);
   const en = fresh(merge(enF.concat(enN, prevEn))).slice(0, 300);
   const toHi = await translate(env, en.slice(0, 50).map((a) => ({ ...a })), prevHi);
-  const hi = fresh(merge(hiF.concat(hiN, toHi, prevHi))).filter((a) => a.lang === 'hi').slice(0, 300);
+  const hi = fresh(merge(hiF.concat(hiN, toHi, prevHi))).filter(isHindi).slice(0, 300);
   const st = [];
   for (const [lang, items] of [['en', en], ['hi', hi]]) {
     const data = JSON.stringify({ items });
@@ -353,7 +355,7 @@ async function handleFeed(url, env) {
   let row = await q();
   if (!row) { await refresh(env, 0); row = await q(); }
   let items = row ? JSON.parse(row.data).items : [];
-  items = items.filter((a) => (lang === 'hi' ? a.lang === 'hi' : true) && (cat === 'all' || a.category === cat));
+  items = items.filter((a) => (lang === 'hi' ? isHindi(a) : true) && (cat === 'all' || a.category === cat));
   // breaking stories first inside "all", the rest stay newest-first
   if (cat === 'all') items = items.filter((a) => a.brk).concat(items.filter((a) => !a.brk));
   const s = (page - 1) * limit;
