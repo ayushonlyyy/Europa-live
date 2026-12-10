@@ -29,10 +29,10 @@ const INDEX_HTML = `<!DOCTYPE html>
 <title>Europa Live — The world, live.</title>
 <meta name="description" content="Europa Live: fast, clean, live news from India and the world."/>
 <meta property="og:title" content="Europa Live"/><meta property="og:description" content="The world, live."/>
-<meta property="og:image" content="https://europa-live.ayushonlyyy.workers.dev/favicon.jpg"/><meta property="og:type" content="website"/>
+<meta property="og:image" content="https://live.europacrest.workers.dev/favicon.jpg"/><meta property="og:type" content="website"/>
 <meta name="theme-color" content="#07090c"/>
 <link rel="icon" href="/favicon.jpg"/><link rel="apple-touch-icon" href="/favicon.jpg"/>
-<link rel="preconnect" href="https://europa-live.ayushonlyyy.workers.dev"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -219,9 +219,9 @@ html[lang=hi] body{font-family:'Noto Sans Devanagari',var(--bd)}
 <audio id="nra" preload="none"></audio>
 <div id="toast"></div>
 <script>
-const W='https://europa-live.ayushonlyyy.workers.dev';
+const W=/^https?:/.test(location.origin)?location.origin:'https://live.europacrest.workers.dev'; /* the site and its API are the same worker, so this works on any domain */
 /* Ads are read from the GitHub repo folder /ads (see README). Change ADS_BASE if your repo name differs. */
-const ADS_BASE='https://raw.githubusercontent.com/ayushonlyyy/europa-live/main/ads/';
+const ADS_BASE='https://raw.githubusercontent.com/ayushonlyyy/Europa-live/main/ads/';
 const AD_FIRST=5000, AD_EVERY=180000, AD_SKIP=3000, AD_AUTO=5000; /* first ad at 5s, then every 3 minutes */
 const CATS=[['all','All','सभी'],['india','India','भारत'],['world','World','विश्व'],['tech','Technology','तकनीक'],['business','Business','व्यापार'],['sports','Sports','खेल'],['entertainment','Entertainment','मनोरंजन']];
 const T={'Disclaimer':'यह खबर दूसरी वेबसाइटों से ली गई है। यूरोपा लाइव इसके असली या सही होने की गारंटी नहीं देता।',Home:'होम',Search:'खोजें',Saved:'सहेजे गए',Profile:'प्रोफ़ाइल',Latest:'ताज़ा','Saved stories':'सहेजी गई खबरें','Summary with Europa AI':'यूरोपा AI सारांश','Original source':'मूल स्रोत','Related news':'संबंधित खबरें','Europa AI Top 5':'यूरोपा AI टॉप 5','Europa AI Pulse':'यूरोपा AI पल्स','Also covered by':'इनमें भी','Fast read':'तेज़ पढ़ें','Quick Read':'क्विक रीड',min:'मिनट',
@@ -737,6 +737,8 @@ function merge(list) {
     return { id: hid(canon(b.url)), title: b.title, description: b.description, url: b.url, image: b.image, source: b.source, category: cat, sec, lang: b.lang, publishedAt: newest.publishedAt, also: srcs.filter((s) => s !== b.source), cnt: srcs.length, brk, tr: b.tr ? 1 : undefined };
   });
 }
+// Hindi list rule: the title must really be Hindi (Devanagari)
+const isHindi = (a) => a.lang === 'hi' && /[\u0900-\u097F]/.test(a.title);
 const fresh = (l) => l.filter((a) => Date.now() - Date.parse(a.publishedAt) < 3 * 864e5);
 // EN → HI with Workers AI, max TRANSLATE_PER_RUN new per run; reuses earlier translations by URL.
 // Items that could not be translated are NOT returned (they must never appear in the Hindi list).
@@ -781,10 +783,10 @@ async function refresh(env, minute) {
   const old = {};
   for (const r of rows.results || []) old[r.lang] = r.data;
   const prevEn = old.en ? JSON.parse(old.en).items : [];
-  const prevHi = (old.hi ? JSON.parse(old.hi).items : []).filter((a) => a.lang === 'hi');
+  const prevHi = (old.hi ? JSON.parse(old.hi).items : []).filter(isHindi);
   const en = fresh(merge(enF.concat(enN, prevEn))).slice(0, 300);
   const toHi = await translate(env, en.slice(0, 50).map((a) => ({ ...a })), prevHi);
-  const hi = fresh(merge(hiF.concat(hiN, toHi, prevHi))).filter((a) => a.lang === 'hi').slice(0, 300);
+  const hi = fresh(merge(hiF.concat(hiN, toHi, prevHi))).filter(isHindi).slice(0, 300);
   const st = [];
   for (const [lang, items] of [['en', en], ['hi', hi]]) {
     const data = JSON.stringify({ items });
@@ -802,7 +804,7 @@ async function handleFeed(url, env) {
   let row = await q();
   if (!row) { await refresh(env, 0); row = await q(); }
   let items = row ? JSON.parse(row.data).items : [];
-  items = items.filter((a) => (lang === 'hi' ? a.lang === 'hi' : true) && (cat === 'all' || a.category === cat));
+  items = items.filter((a) => (lang === 'hi' ? isHindi(a) : true) && (cat === 'all' || a.category === cat));
   // breaking stories first inside "all", the rest stay newest-first
   if (cat === 'all') items = items.filter((a) => a.brk).concat(items.filter((a) => !a.brk));
   const s = (page - 1) * limit;

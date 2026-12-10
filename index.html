@@ -6,10 +6,10 @@
 <title>Europa Live — The world, live.</title>
 <meta name="description" content="Europa Live: fast, clean, live news from India and the world."/>
 <meta property="og:title" content="Europa Live"/><meta property="og:description" content="The world, live."/>
-<meta property="og:image" content="https://europa-live.ayushonlyyy.workers.dev/favicon.jpg"/><meta property="og:type" content="website"/>
+<meta property="og:image" content="https://live.europacrest.workers.dev/favicon.jpg"/><meta property="og:type" content="website"/>
 <meta name="theme-color" content="#07090c"/>
 <link rel="icon" href="/favicon.jpg"/><link rel="apple-touch-icon" href="/favicon.jpg"/>
-<link rel="preconnect" href="https://europa-live.ayushonlyyy.workers.dev"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -196,9 +196,9 @@ html[lang=hi] body{font-family:'Noto Sans Devanagari',var(--bd)}
 <audio id="nra" preload="none"></audio>
 <div id="toast"></div>
 <script>
-const W='https://europa-live.ayushonlyyy.workers.dev';
+const W=/^https?:/.test(location.origin)?location.origin:'https://live.europacrest.workers.dev'; /* the site and its API are the same worker, so this works on any domain */
 /* Ads are read from the GitHub repo folder /ads (see README). Change ADS_BASE if your repo name differs. */
-const ADS_BASE='https://raw.githubusercontent.com/ayushonlyyy/europa-live/main/ads/';
+const ADS_BASE='https://raw.githubusercontent.com/ayushonlyyy/Europa-live/main/ads/';
 const AD_FIRST=5000, AD_EVERY=180000, AD_SKIP=3000, AD_AUTO=5000; /* first ad at 5s, then every 3 minutes */
 const CATS=[['all','All','सभी'],['india','India','भारत'],['world','World','विश्व'],['tech','Technology','तकनीक'],['business','Business','व्यापार'],['sports','Sports','खेल'],['entertainment','Entertainment','मनोरंजन']];
 const T={'Disclaimer':'यह खबर दूसरी वेबसाइटों से ली गई है। यूरोपा लाइव इसके असली या सही होने की गारंटी नहीं देता।',Home:'होम',Search:'खोजें',Saved:'सहेजे गए',Profile:'प्रोफ़ाइल',Latest:'ताज़ा','Saved stories':'सहेजी गई खबरें','Summary with Europa AI':'यूरोपा AI सारांश','Original source':'मूल स्रोत','Related news':'संबंधित खबरें','Europa AI Top 5':'यूरोपा AI टॉप 5','Europa AI Pulse':'यूरोपा AI पल्स','Also covered by':'इनमें भी','Fast read':'तेज़ पढ़ें','Quick Read':'क्विक रीड',min:'मिनट',

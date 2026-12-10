@@ -1,4 +1,4 @@
-name = "europa-live"
+name = "live"
 main = "index.js"
 compatibility_date = "2026-05-01"
 compatibility_flags = ["nodejs_compat"]

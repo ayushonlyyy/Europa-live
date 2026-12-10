@@ -34,4 +34,4 @@ Put the image in `ads/images/`, then edit `ads/ads.json`:
 ```json
 { "ads": [ { "image": "images/offer1.jpg", "link": "https://example.com/offer" } ] }
 ```
-Repo must be public. If its name or branch differs, change `ADS_BASE` in `index.html`, then run `build.py`.
+Repo must be public (now set for `Europa-live`, branch `main`). If its name or branch differs, change `ADS_BASE` in `index.html`, then run `build.py`.
