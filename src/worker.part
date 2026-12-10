@@ -709,27 +709,48 @@ async function tavilyExtract(env, url) {
   const x = (d.results || [])[0];
   return x ? cleanExtractedContent(x.raw_content || x.content || '') : '';
 }
+// Groq: ask the key which models it may use (a project can block some), then try the best ones in order.
+const GROQ_PREF = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'qwen/qwen3.8-27b', 'minimaxai/minimax-m2.7'];
+let groqModels = null, groqModelsAt = 0;
+const groqKey = (env) => String(env.GROQ_API_KEY || '').trim();
+async function groqAvailable(env) {
+  if (groqModels && Date.now() - groqModelsAt < 36e5) return groqModels;
+  const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + groqKey(env) }, signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error('groq models list ' + r.status + ': ' + (await r.text()).slice(0, 120));
+  const d = await r.json();
+  groqModels = (d.data || []).map((m) => m.id).filter((id) => id && !/whisper|orpheus|guard|tts|playai|embed/i.test(id));
+  groqModelsAt = Date.now();
+  return groqModels;
+}
+async function groqPick(env) {
+  let avail = [];
+  try { avail = await groqAvailable(env); } catch (e) { /* the chat call below will show the real error */ }
+  const want = [env.GROQ_MODEL].concat(GROQ_PREF).filter(Boolean);
+  if (!avail.length) return want.slice(0, 3);
+  const ok = want.filter((m) => avail.includes(m));
+  return ok.concat(avail.filter((m) => !ok.includes(m))).slice(0, 4);
+}
 async function groqChat(env, messages, opt) {
   opt = opt || {};
-  const models = [env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-  let lastErr = new Error('groq: no model');
+  const models = await groqPick(env), errs = [];
   for (const model of models) {
     const body = { model, messages, temperature: opt.temp == null ? 0.3 : opt.temp, max_tokens: opt.max || 700 };
-    const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + String(env.GROQ_API_KEY || '').trim() }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
+    if (/^openai\/gpt-oss/.test(model)) { body.reasoning_effort = 'low'; body.max_tokens = (opt.max || 700) + 1200; } // reasoning models spend tokens thinking first
+    const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey(env) }, body: JSON.stringify(b), signal: AbortSignal.timeout(40000) });
     try {
       let r = await call(opt.json ? { ...body, response_format: { type: 'json_object' } } : body);
       if (!r.ok && opt.json && r.status === 400) r = await call(body); // no JSON mode on this model: retry as plain text
-      if (!r.ok) throw new Error('groq ' + r.status + ' ' + model + ': ' + (await r.text()).slice(0, 160));
+      if (!r.ok) throw new Error('groq ' + r.status + ' ' + model + ': ' + (await r.text()).slice(0, 110));
       const d = await r.json();
       const out = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
       if (!out) throw new Error('groq empty ' + model);
       return out;
     } catch (e) {
-      lastErr = e;
-      if (/groq (401|403)/.test(e.message)) break; // wrong key: the next model will not help
+      errs.push(e.message);
+      if (/groq (401|403) /.test(e.message) && !/model/i.test(e.message)) break; // wrong key: other models will not help
     }
   }
-  throw lastErr;
+  throw new Error(errs.length ? errs.join(' | ') : 'groq: this key has no chat model available');
 }
 function parseJSONLoose(s) {
   try { return JSON.parse(s); } catch (e) { /* fall through */ }
@@ -908,6 +929,7 @@ async function handleAI(request, env) {
 // ADMIN: checks every key with one tiny real call each, shows the exact error (needs ADMIN_TOKEN)
 async function adminTest(env) {
   const out = {};
+  try { out.groq_models = (await groqAvailable(env)).join(', ') || 'none'; } catch (e) { out.groq_models = 'FAILED: ' + e.message; }
   try { out.groq = 'ok: ' + (await groqChat(env, [{ role: 'user', content: 'Say OK' }], { max: 5 })); } catch (e) { out.groq = 'FAILED: ' + e.message; }
   try { const d = await tavilySearch(env, 'India news today', 2); out.tavily_search = 'ok: ' + (d.results || []).length + ' results'; } catch (e) { out.tavily_search = 'FAILED: ' + e.message; }
   try { const t = await tavilyExtract(env, 'https://www.bbc.com/news'); out.tavily_extract = 'ok: ' + t.length + ' chars'; } catch (e) { out.tavily_extract = 'FAILED: ' + e.message; }
