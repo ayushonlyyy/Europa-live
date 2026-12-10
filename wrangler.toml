@@ -1,0 +1,26 @@
+name = "europa-live"
+main = "index.js"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+[placement]
+mode = "smart"
+
+[[rules]]
+type = "ESModule"
+globs = ["**/*.js"]
+
+[vars]
+ENVIRONMENT = "production"
+
+[triggers]
+# every 5 min: RSS (NewsData once an hour). 00:00 and 00:20 UTC (= 05:30 and 05:50 IST): build the audio Newsroom.
+crons = ["*/5 * * * *", "0 0 * * *", "20 0 * * *"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "europa-live-db"
+database_id = "c326937c-f95c-485e-86a6-c6f025562e35"
