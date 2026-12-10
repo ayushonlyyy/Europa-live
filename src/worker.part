@@ -125,6 +125,12 @@ export default {
         return await handleNewsroom(url, env);
       }
 
+      // ADMIN: test all API keys (needs secret ADMIN_TOKEN)
+      if (path === '/admin/test') {
+        if (!env.ADMIN_TOKEN || url.searchParams.get('token') !== env.ADMIN_TOKEN) return jsonResponse({ success: false, error: 'Route not found' }, 404);
+        return jsonResponse(await adminTest(env));
+      }
+
       // ADMIN: build today's newsroom now (needs secret ADMIN_TOKEN)
       if (path === '/admin/newsroom') {
         if (!env.ADMIN_TOKEN || url.searchParams.get('token') !== env.ADMIN_TOKEN) return jsonResponse({ success: false, error: 'Route not found' }, 404);
@@ -705,13 +711,25 @@ async function tavilyExtract(env, url) {
 }
 async function groqChat(env, messages, opt) {
   opt = opt || {};
-  const body = { model: env.GROQ_MODEL || 'llama-3.3-70b-versatile', messages, temperature: opt.temp == null ? 0.3 : opt.temp, max_tokens: opt.max || 700 };
-  const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.GROQ_API_KEY }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
-  let r = await call(opt.json ? { ...body, response_format: { type: 'json_object' } } : body);
-  if (!r.ok && opt.json && r.status === 400) r = await call(body); // some models have no JSON mode: retry as plain text
-  if (!r.ok) throw new Error('groq ' + r.status);
-  const d = await r.json();
-  return ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+  const models = [env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+  let lastErr = new Error('groq: no model');
+  for (const model of models) {
+    const body = { model, messages, temperature: opt.temp == null ? 0.3 : opt.temp, max_tokens: opt.max || 700 };
+    const call = (b) => fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + String(env.GROQ_API_KEY || '').trim() }, body: JSON.stringify(b), signal: AbortSignal.timeout(30000) });
+    try {
+      let r = await call(opt.json ? { ...body, response_format: { type: 'json_object' } } : body);
+      if (!r.ok && opt.json && r.status === 400) r = await call(body); // no JSON mode on this model: retry as plain text
+      if (!r.ok) throw new Error('groq ' + r.status + ' ' + model + ': ' + (await r.text()).slice(0, 160));
+      const d = await r.json();
+      const out = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+      if (!out) throw new Error('groq empty ' + model);
+      return out;
+    } catch (e) {
+      lastErr = e;
+      if (/groq (401|403)/.test(e.message)) break; // wrong key: the next model will not help
+    }
+  }
+  throw lastErr;
 }
 function parseJSONLoose(s) {
   try { return JSON.parse(s); } catch (e) { /* fall through */ }
@@ -808,9 +826,29 @@ async function handleRates(env) {
   }
 }
 
-// ══ EUROPA AI (Groq): own-words report + simple explanation ═══════════════════
-const AI_DAILY_LIMIT = 30;
+// ══ EUROPA AI (Groq): summary, simple explanation, own-words report ═══════════
+const AI_DAILY_LIMIT = 60;
 const LANG_NAME = { hi: 'simple Hindi in Devanagari script (easy everyday words)', en: 'simple, clear English' };
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+// Collect the text we write from: the page itself (Tavily extract). If it is short or blocked, also
+// use what other outlets reported about the same story (Tavily search). Returns {text, used, thin}.
+async function gatherMaterial(env, url, title, desc) {
+  let page = '';
+  if (env.TAVILY_API_KEY) { try { page = await tavilyExtract(env, url); } catch (e) { page = ''; } }
+  if (page.length >= 900) return { text: page.slice(0, 8000), used: [], thin: false };
+  let others = '', used = [];
+  if (env.TAVILY_API_KEY) {
+    try {
+      const d = await tavilySearch(env, title, 6);
+      const me = hostOf(url);
+      const rs = (d.results || []).filter((r) => r.content && r.content.length > 80);
+      others = rs.map((r) => '[' + hostOf(r.url) + '] ' + r.content.slice(0, 900)).join('\n\n');
+      used = [...new Set(rs.map((r) => hostOf(r.url)).filter((h) => h && h !== me))].slice(0, 4);
+    } catch (e) { /* ignore */ }
+  }
+  const text = [page, desc, others].filter(Boolean).join('\n\n').slice(0, 8000);
+  return { text, used, thin: text.length < 700 };
+}
 async function handleAI(request, env) {
   if (request.method !== 'POST') return jsonResponse({ success: false, error: 'Use POST' }, 405);
   const user = await verifyFirebase(request);
@@ -818,12 +856,12 @@ async function handleAI(request, env) {
   if (!env.GROQ_API_KEY) return jsonResponse({ success: false, error: 'AI is not set up yet' }, 500);
   let b;
   try { b = await request.json(); } catch (e) { return jsonResponse({ success: false, error: 'Bad request' }, 400); }
-  const mode = b.mode === 'simple' ? 'simple' : 'article';
+  const mode = b.mode === 'simple' ? 'simple' : b.mode === 'summary' ? 'summary' : 'article';
   const lang = b.lang === 'hi' ? 'hi' : 'en';
   const url = String(b.url || '').slice(0, 600), title = String(b.title || '').slice(0, 300), desc = String(b.description || '').slice(0, 900);
   if (!/^https?:\/\//.test(url) || !title) return jsonResponse({ success: false, error: 'Missing story' }, 400);
   await ensureTable(env);
-  const ck = 'ai|' + mode + '|' + lang + '|' + canon(url);
+  const ck = 'ai2|' + mode + '|' + lang + '|' + canon(url);
   const hit = await kvGet(env, ck);
   if (hit && Date.now() - hit.t < 3 * 864e5) return jsonResponse({ ...JSON.parse(hit.v), cached: true });
   if (!(await useQuota(env, user.sub, AI_DAILY_LIMIT))) return jsonResponse({ success: false, error: 'Daily AI limit reached. Try again tomorrow.' }, 429);
@@ -833,33 +871,48 @@ async function handleAI(request, env) {
       const text = await groqChat(env, [
         { role: 'system', content: 'You explain news to ordinary readers. Write in ' + LANG_NAME[lang] + '. Exactly 3 short sentences: what happened, who is involved, why it matters. Use ONLY the facts given. Add no name, number or cause that is not in the input. If the input is thin, say so in one short sentence instead of guessing. No headings, no lists.' },
         { role: 'user', content: 'Title: ' + title + '\nDetails: ' + desc },
-      ], { max: 260, temp: 0.2 });
+      ], { max: 300, temp: 0.2 });
       out = { success: true, mode, lang, text };
+    } else if (mode === 'summary') {
+      const m = await gatherMaterial(env, url, title, desc);
+      const raw = await groqChat(env, [
+        { role: 'system', content: 'Summarise the news text as 4 to 5 bullet points in ' + LANG_NAME[lang] + '. Each bullet is one short sentence (max 25 words) with a different key fact. Use ONLY facts in the text; add nothing. Output only the bullets, one per line, each starting with "- ".' },
+        { role: 'user', content: 'Title: ' + title + '\n\n' + m.text },
+      ], { max: 500, temp: 0.2 });
+      const points = raw.split('\n').map((x) => x.replace(/^[\s\-•*\d.)]+/, '').trim()).filter((x) => x.length > 15).slice(0, 6);
+      if (!points.length) throw new Error('empty summary');
+      out = { success: true, mode, lang, points, thin: m.thin };
     } else {
-      let src = '';
-      if (env.TAVILY_API_KEY) { try { src = await tavilyExtract(env, url); } catch (e) { src = ''; } }
-      const thin = src.length < 400;
-      const material = thin ? 'Title: ' + title + '\n' + desc : src.slice(0, 6000);
+      const m = await gatherMaterial(env, url, title, desc);
       // step 1: only the facts
       const facts = await groqChat(env, [
-        { role: 'system', content: 'Extract ONLY verifiable facts from the news text: who, what, when, where, numbers, outcomes. Return a numbered list, max 12 short plain statements, in English. Do not copy sentences. Skip menus, ads, opinions.' },
-        { role: 'user', content: material },
-      ], { max: 600, temp: 0 });
-      // step 2: new text from the facts only
+        { role: 'system', content: 'Extract ONLY verifiable facts from the news material: who, what, when, where, numbers, reactions, background, what happens next. Return a numbered list of up to 20 short plain statements, in English. Do not copy sentences. Skip menus, ads and opinions.' },
+        { role: 'user', content: 'Title: ' + title + '\n\n' + m.text },
+      ], { max: 900, temp: 0 });
+      // step 2: a new, fuller report from the facts only
       const raw = await groqChat(env, [
-        { role: 'system', content: 'You are a news writer for Europa Live. From the FACTS below write one ORIGINAL news report in ' + LANG_NAME[lang] + '. Length: ' + (thin ? '60-90' : '110-150') + ' words, 2-3 short paragraphs. Use your own words and your own order; never copy phrases from any source. Use ONLY the listed facts: add no name, number, cause, quote or background that is not listed. Neutral tone. Do not mention the source. Return JSON: {"headline":"...","body":"..."}.' },
+        { role: 'system', content: 'You are a news writer for Europa Live. From the FACTS below write one ORIGINAL news report in ' + LANG_NAME[lang] + '. Length: ' + (m.thin ? 'about 90-130' : 'about 220-300') + ' words in ' + (m.thin ? '2-3' : '4-5') + ' short paragraphs: start with the main event, then details, background and what happens next. Use your own words and your own order; never copy phrases from any source. Use ONLY the listed facts: add no name, number, cause, quote or background that is not listed. Neutral tone. Do not mention sources. Return JSON: {"headline":"...","body":"paragraphs separated by \\n\\n"}.' },
         { role: 'user', content: 'FACTS:\n' + facts },
-      ], { max: 700, temp: 0.4, json: true });
+      ], { max: 1300, temp: 0.4, json: true });
       const j = parseJSONLoose(raw);
       if (!j || !j.body) throw new Error('bad ai output');
-      out = { success: true, mode, lang, headline: String(j.headline || title).slice(0, 200), text: String(j.body).trim(), thin };
+      out = { success: true, mode, lang, headline: String(j.headline || title).slice(0, 200), text: String(j.body).trim(), thin: m.thin, sources: m.used };
     }
     await kvSet(env, ck, JSON.stringify(out));
     return jsonResponse(out);
   } catch (err) {
     console.error('AI Error:', err.message);
-    return jsonResponse({ success: false, error: 'AI could not finish this. Please try again.' }, 502);
+    return jsonResponse({ success: false, error: 'AI could not finish this. Please try again.', detail: String(err.message).slice(0, 180) }, 502);
   }
+}
+// ADMIN: checks every key with one tiny real call each, shows the exact error (needs ADMIN_TOKEN)
+async function adminTest(env) {
+  const out = {};
+  try { out.groq = 'ok: ' + (await groqChat(env, [{ role: 'user', content: 'Say OK' }], { max: 5 })); } catch (e) { out.groq = 'FAILED: ' + e.message; }
+  try { const d = await tavilySearch(env, 'India news today', 2); out.tavily_search = 'ok: ' + (d.results || []).length + ' results'; } catch (e) { out.tavily_search = 'FAILED: ' + e.message; }
+  try { const t = await tavilyExtract(env, 'https://www.bbc.com/news'); out.tavily_extract = 'ok: ' + t.length + ' chars'; } catch (e) { out.tavily_extract = 'FAILED: ' + e.message; }
+  try { const a = await sarvamTTS(env, 'Hello', 'en'); out.sarvam = 'ok: ' + a.length + ' base64 chars'; } catch (e) { out.sarvam = 'FAILED: ' + e.message; }
+  return out;
 }
 
 // ══ AAJ KA NEWSROOM: top 5 stories as audio, built once a day (05:30 IST), shown 6 AM–12 PM IST ═══
