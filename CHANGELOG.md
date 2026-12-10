@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2
+- Groq: the worker now asks your key which models it may use and picks one automatically (your key returned "model does not exist or no access" for the default ones). Works with gpt-oss models too. `/admin/test` also lists the models.
+
 ## v4.1
 - FIXED: header "हिं" button did nothing (its function name clashed with the browser's own `lang`). Now renamed; real click tested.
 - Europa AI: "Summary" now uses the full article (4-5 bullets). "Report" is longer (about 220-300 words); if the page is short or blocked it also uses what other outlets reported and lists them as sources.
