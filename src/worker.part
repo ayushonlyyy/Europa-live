@@ -758,11 +758,12 @@ function parseJSONLoose(s) {
   if (m) { try { return JSON.parse(m[0]); } catch (e) { /* ignore */ } }
   return null;
 }
-async function sarvamTTS(env, text, lang) {
+async function sarvamTTS(env, text, lang, tone) {
+  const v = tone || { pace: 1.0, pitch: 0, temperature: 0.6 };
   const r = await fetch('https://api.sarvam.ai/text-to-speech', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-subscription-key': env.SARVAM_API_KEY },
-    body: JSON.stringify({ text: text.slice(0, 2400), language_code: lang === 'hi' ? 'hi-IN' : 'en-IN', model: env.SARVAM_MODEL || 'bulbul:v3', speaker: env.SARVAM_SPEAKER || 'priya', pace: 1.0, output_audio_codec: 'mp3' }),
+    body: JSON.stringify({ text: text.slice(0, 2400), language_code: lang === 'hi' ? 'hi-IN' : 'en-IN', model: env.SARVAM_MODEL || 'bulbul:v3', speaker: env.SARVAM_SPEAKER || 'priya', pace: v.pace, pitch: v.pitch, temperature: v.temperature, output_audio_codec: 'mp3', speech_sample_rate: 24000 }),
     signal: AbortSignal.timeout(30000),
   });
   if (!r.ok) throw new Error('sarvam ' + r.status + ' ' + (await r.text()).slice(0, 160));
@@ -938,7 +939,10 @@ async function adminTest(env) {
 }
 
 // ══ AAJ KA NEWSROOM: top 5 stories as audio, built once a day (05:30 IST), shown 6 AM–12 PM IST ═══
-const NR_INTRO = { hi: 'नमस्कार! यूरोपा लाइव में आपका स्वागत है। ये हैं आज की पाँच बड़ी खबरें।', en: "Hello! Welcome to Europa Live. Here are today's top five stories." };
+const NR_INTRO = { hi: 'सुप्रभात! मैं हूँ आपके साथ, यूरोपा लाइव के न्यूज़रूम में। तो चलिए, बिना देर किए, सुनते हैं आज की पाँच सबसे बड़ी खबरें।', en: "Good morning! You're listening to the Europa Live newsroom. So let's get right into it, here are the five biggest stories of the day." };
+const NR_OUTRO = { hi: 'तो ये थीं आज की पाँच बड़ी खबरें। ऐसी ही ताज़ा खबरों के लिए जुड़े रहिए यूरोपा लाइव के साथ। कल फिर मिलते हैं, सुबह छह बजे से दोपहर बारह बजे के बीच, एक नए न्यूज़रूम के साथ। तब तक अपना ख्याल रखिए। नमस्कार!', en: "And that was your Europa Live newsroom for today. Thank you so much for listening. Come back tomorrow, anytime between six A M and twelve noon, for a fresh bulletin. Until then, take care. Goodbye!" };
+// Sarvam voice settings per mood: more pace/pitch/temperature variety = less robotic
+const NR_TONE = { serious: { pace: 0.93, pitch: -0.05, temperature: 0.7 }, neutral: { pace: 1.0, pitch: 0, temperature: 0.75 }, upbeat: { pace: 1.06, pitch: 0.06, temperature: 0.8 }, warm: { pace: 0.98, pitch: 0.03, temperature: 0.75 } };
 async function pickTop5(env) {
   const row = await env.DB.prepare('SELECT data FROM news_cache WHERE lang=?').bind('en').first();
   const items = row ? JSON.parse(row.data).items : [];
@@ -951,13 +955,13 @@ async function pickTop5(env) {
 async function writeScript(env, top, lang) {
   const input = top.map((a, i) => (i + 1) + '. ' + a.title + ' — ' + a.description).join('\n');
   const raw = await groqChat(env, [
-    { role: 'system', content: 'You write a spoken news bulletin for Europa Live in ' + LANG_NAME[lang] + '. For each numbered story write: a short "headline" (max 10 words) and "text" = exactly 2 short spoken sentences (max 40 words). Use your own words and structure; do not copy the input sentences. Use ONLY the given facts: add no name, number or cause that is not in the input. Return JSON: {"items":[{"headline":"...","text":"..."}]} with exactly ' + top.length + ' items in the same order.' },
+    { role: 'system', content: 'You are a warm, expressive TV/radio news anchor for Europa Live, speaking in ' + LANG_NAME[lang] + '. Write the spoken news bulletin script for the numbered stories (exactly ' + top.length + ' items), as if talking to a friend over morning tea, never like reading a paper. For each story give: "headline" (max 10 words), "tone" (one of serious, neutral, upbeat) and "text" = 3 short spoken sentences (max 55 words). Rules: vary the sentence length; use natural spoken connectors and small human reactions where fitting (hindi examples: "सबसे पहले बात करते हैं…", "अब एक और अहम खबर…", "ये सुनकर थोड़ी राहत मिलती है", "ये वाकई चिंता की बात है", "और आख़िर में…"; english: "First up…", "Now, this one matters…", "That is a real worry", "And finally…"). Show suitable feeling: concern for tragedies or crises (serious), gladness for good news (upbeat), but never exaggerate or make jokes about sad events. Use short sentences with commas and full stops so the voice can breathe; no brackets, no bullet points, no emojis, no hashtags. For hindi write only in Devanagari, simple spoken Hindi, numbers as words where easy. Use your own words; do not copy the input sentences. Use ONLY the given facts: add no name, number, cause or opinion about people that is not in the input. Return JSON: {"items":[{"headline":"","tone":"","text":""}]} in the same order.' },
     { role: 'user', content: input },
-  ], { max: 1200, temp: 0.3, json: true });
+  ], { max: 1800, temp: 0.6, json: true });
   const j = parseJSONLoose(raw);
   const arr = j && Array.isArray(j.items) ? j.items : [];
   if (arr.length < top.length || arr.some((x, i) => i < top.length && (!x || !x.text))) throw new Error('script incomplete');
-  return arr.slice(0, top.length).map((x, i) => ({ headline: String(x.headline || top[i].title).slice(0, 140), text: String(x.text).trim() + (lang === 'hi' ? ' स्रोत: ' : ' Source: ') + top[i].source + '.' }));
+  return arr.slice(0, top.length).map((x, i) => ({ tone: NR_TONE[x.tone] ? x.tone : 'neutral', headline: String(x.headline || top[i].title).slice(0, 140), text: String(x.text).trim() + (lang === 'hi' ? ' ये खबर हमें मिली ' : ' This was reported by ') + top[i].source + (lang === 'hi' ? ' से।' : '.') }));
 }
 async function generateNewsroom(env, force) {
   if (!env.DB || !env.GROQ_API_KEY || !env.SARVAM_API_KEY) return { ok: false, why: 'GROQ_API_KEY or SARVAM_API_KEY missing' };
@@ -966,13 +970,13 @@ async function generateNewsroom(env, force) {
   let top = null;
   for (const lang of ['hi', 'en']) {
     const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM newsroom WHERE day=? AND lang=?').bind(day, lang).first();
-    if (!force && have && have.n >= 6) { report[lang] = 'already done'; continue; }
+    if (!force && have && have.n >= 7) { report[lang] = 'already done'; continue; }
     try {
       top = top || (await pickTop5(env));
       if (top.length < 3) { report[lang] = 'not enough stories'; continue; }
       const script = await writeScript(env, top, lang);
-      const segs = [{ title: lang === 'hi' ? 'परिचय' : 'Intro', text: NR_INTRO[lang] }].concat(script.map((s) => ({ title: s.headline, text: s.text })));
-      const audio = await Promise.all(segs.map((s) => sarvamTTS(env, s.text, lang)));
+      const segs = [{ title: '__intro', text: NR_INTRO[lang], tone: 'warm' }].concat(script.map((s) => ({ title: s.headline, text: s.text, tone: s.tone })), [{ title: '__outro', text: NR_OUTRO[lang], tone: 'warm' }]);
+      const audio = await Promise.all(segs.map((s) => sarvamTTS(env, s.text, lang, NR_TONE[s.tone])));
       const st = [env.DB.prepare('DELETE FROM newsroom WHERE day=? AND lang=?').bind(day, lang)];
       segs.forEach((s, i) => st.push(env.DB.prepare('INSERT INTO newsroom(day,lang,idx,title,text,audio) VALUES(?,?,?,?,?,?)').bind(day, lang, i, s.title, s.text, audio[i])));
       st.push(env.DB.prepare('DELETE FROM newsroom WHERE day<?').bind(day));
