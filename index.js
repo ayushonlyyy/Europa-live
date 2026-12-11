@@ -146,12 +146,17 @@ html[lang=hi] body{font-family:'Noto Sans Devanagari',var(--bd)}
 .pulse{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-bottom:22px}.pulse b{flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}.pulse .chip{flex:none;margin:0;cursor:pointer;border:1px solid var(--line)}.chip.on{background:var(--tx);color:var(--bg)}
 .top5 ol{list-style:none;margin-bottom:34px}.top5 li{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s}.top5 li:hover{background:var(--s1)}.top5 li b{font:700 22px var(--hd);color:var(--ac);width:26px}.top5 li span{flex:1;font:600 15px/1.35 var(--hd)}.top5 li em{font-style:normal;color:var(--tx3);font-size:11px}
 /* newsroom (audio) */
-.nr{position:relative;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:30px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 14%,var(--s1)),var(--s1) 62%);overflow:hidden;box-shadow:var(--sh)}
-.nr-h{display:flex;align-items:center;gap:14px}.nr-pb{flex:none;width:54px;height:54px;border-radius:50%;background:var(--tx);color:var(--bg);display:grid;place-items:center;transition:transform .25s}.nr-pb:hover{transform:scale(1.07)}.nr-pb svg{width:22px;height:22px;fill:currentColor}
-.nr-t{min-width:0}.nr-t small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}.nr-t h3{font:700 20px/1.25 var(--hd)}.nr-t span{font-size:12.5px;color:var(--tx3)}
-.nr-l{list-style:none;margin-top:12px;border-top:1px solid var(--line)}.nr-l li{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--tx2);font-size:14px;line-height:1.4;transition:.2s}.nr-l li:last-child{border-bottom:0}.nr-l li b{font:700 15px var(--hd);color:var(--tx3);width:20px;flex:none}.nr-l li.on{color:var(--tx)}.nr-l li.on b{color:var(--ac)}.nr-l li:hover{color:var(--tx)}
-.nr-eq{display:none;gap:2px;align-items:flex-end;height:14px;flex:none}.nr-eq i{width:3px;background:var(--ac);border-radius:2px;animation:eq 1s ease-in-out infinite}.nr-eq i:nth-child(2){animation-delay:.2s}.nr-eq i:nth-child(3){animation-delay:.4s}@keyframes eq{0%,100%{height:4px}50%{height:14px}}.nr-l li.on.pl .nr-eq{display:flex}
-.nr-tx{margin-top:10px;font:500 15px/1.6 var(--hd);color:var(--tx2);min-height:48px}
+.nr{position:relative;border-radius:24px;padding:20px 18px 14px;margin-bottom:30px;color:#f3f6f9;background:radial-gradient(120% 90% at 100% 0%,#2b5f8a 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#5a2d6e 0%,transparent 60%),#0b1220;overflow:hidden;box-shadow:0 14px 40px rgba(20,40,80,.35);border:1px solid rgba(255,255,255,.12)}
+.nr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 14px);pointer-events:none}
+.nr>*{position:relative}
+.nr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#bcd9ee}.nr-top em{font-style:normal;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px}.nr-top em::before{content:'';width:6px;height:6px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 0 0 rgba(255,90,95,.7);animation:nrp 1.8s infinite}@keyframes nrp{70%{box-shadow:0 0 0 7px rgba(255,90,95,0)}100%{box-shadow:0 0 0 0 rgba(255,90,95,0)}}
+.nr-h{display:flex;align-items:center;gap:16px;margin-top:14px}.nr-pb{flex:none;width:64px;height:64px;border-radius:50%;background:#fff;color:#0b1220;display:grid;place-items:center;transition:transform .25s;box-shadow:0 0 0 6px rgba(255,255,255,.14)}.nr-pb:hover{transform:scale(1.07)}.nr-pb svg{width:26px;height:26px;fill:currentColor}
+.nr-t{min-width:0;flex:1}.nr-t h3{font:700 24px/1.15 var(--hd);color:#fff}.nr-t span{display:block;margin-top:4px;font-size:12.5px;color:#bcd9ee}
+.nr-w{display:flex;gap:3px;align-items:center;height:28px;margin-top:8px}.nr-w i{width:3px;height:6px;border-radius:2px;background:rgba(255,255,255,.35)}.nr-playing .nr-w i{background:#8fd0ff;animation:eq 1s ease-in-out infinite}.nr-w i:nth-child(3n){animation-delay:.25s}.nr-w i:nth-child(3n+1){animation-delay:.5s}.nr-w i:nth-child(5n){animation-delay:.75s}
+.nr-pr{height:3px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:6px;overflow:hidden}.nr-pr b{display:block;height:100%;width:0;background:#8fd0ff;transition:width .3s linear}
+.nr-l{list-style:none;margin-top:14px}.nr-l li{display:flex;gap:12px;align-items:center;padding:11px 10px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.07);cursor:pointer;color:#e6eef5;font-size:14px;line-height:1.4;transition:.2s}.nr-l li:hover{background:rgba(255,255,255,.13)}.nr-l li b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font:700 13px var(--bd)}.nr-l li.on{background:rgba(143,208,255,.22)}.nr-l li.on b{background:#fff;color:#0b1220}
+.nr-eq{display:none;gap:2px;align-items:flex-end;height:14px;flex:none}.nr-eq i{width:3px;background:#8fd0ff;border-radius:2px;animation:eq 1s ease-in-out infinite}.nr-eq i:nth-child(2){animation-delay:.2s}.nr-eq i:nth-child(3){animation-delay:.4s}@keyframes eq{0%,100%{height:4px}50%{height:22px}}.nr-l li.on.pl .nr-eq{display:flex}
+.nr-tx{margin-top:8px;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);font:500 15px/1.65 var(--hd);color:#e6eef5}
 /* account page */
 .ac{max-width:760px;margin:0 auto}.ac-p{display:flex;gap:16px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 13%,var(--s1)),var(--s1) 70%);margin-bottom:14px}
 .ac-p .av{width:68px;height:68px;font-size:28px;flex:none}.ac-p h2{font:700 22px/1.2 var(--hd);word-break:break-word}.ac-p small{color:var(--tx3);display:block;font-size:13px;word-break:break-all}
@@ -326,11 +331,13 @@ async function loadNR(){if(istH()<6||istH()>=12){NR=null;renderNR();return}
  try{const l=hi?'hi':'en',d=await(await fetch(W+'/newsroom?lang='+l,{cache:'no-store'})).json();if(l!==(hi?'hi':'en'))return;NR=d&&d.available&&d.items.length>1?d:null}catch(e){NR=null}renderNR()}
 function renderNR(){const el=$('nr');if(!el)return;if(!NR||istH()<6||istH()>=12){el.innerHTML='';return}
  const it=NR.items,cur=nrI>=0?it[nrI]:null;
- el.innerHTML=\`<section class="nr" aria-label="\${t("Today's Newsroom")}"><div class="nr-h"><button class="nr-pb" onclick="nrToggle()" aria-label="\${nrPlaying?t('Pause'):t('Play')}">\${nrPlaying?SVG.pause:SVG.play}</button><div class="nr-t"><small>🎧 \${t('Breaking')==='Breaking'?'Europa Live':'यूरोपा लाइव'}</small><h3>\${t("Today's Newsroom")}</h3><span>\${t('Top 5 stories, in audio')}</span></div></div>
- <ul class="nr-l">\${it.slice(1).map((x,i)=>\`<li class="\${nrI===i+1?'on':''} \${nrI===i+1&&nrPlaying?'pl':''}" onclick="nrPlay(\${i+1})"><b>\${i+1}</b><span style="flex:1">\${esc(x.title)}</span><span class="nr-eq"><i></i><i></i><i></i></span></li>\`).join('')}</ul>\${cur&&nrI>0?\`<div class="nr-tx">\${esc(cur.text)}</div>\`:''}</section>\`}
+ const wv=Array.from({length:34},(_,k)=>\`<i style="\${nrPlaying?\`height:\${6+Math.abs(Math.sin(k*1.7))*20|0}px\`:''}"></i>\`).join('');
+ el.innerHTML=\`<section class="nr \${nrPlaying?'nr-playing':''}" aria-label="\${t("Today's Newsroom")}"><div class="nr-top"><span>🎧 \${hi?'यूरोपा लाइव':'Europa Live'}</span><em>\${hi?'सुबह की ब्रीफिंग':'Morning briefing'}</em></div><div class="nr-h"><button class="nr-pb" onclick="nrToggle()" aria-label="\${nrPlaying?t('Pause'):t('Play')}">\${nrPlaying?SVG.pause:SVG.play}</button><div class="nr-t"><h3>\${t("Today's Newsroom")}</h3><span>\${hi?'आज की 5 बड़ी खबरें · सुनिए, आराम से':'Today\\'s 5 big stories · just listen'}</span></div></div><div class="nr-w">\${wv}</div><div class="nr-pr"><b id="nrpr"></b></div>
+ <ul class="nr-l">\${it.slice(1,-1).map((x,i)=>\`<li class="\${nrI===i+1?'on':''} \${nrI===i+1&&nrPlaying?'pl':''}" onclick="nrPlay(\${i+1})"><b>\${i+1}</b><span style="flex:1">\${esc(x.title)}</span><span class="nr-eq"><i></i><i></i><i></i></span></li>\`).join('')}</ul>\${cur&&nrI>0&&nrI<it.length-1?\`<div class="nr-tx">\${esc(cur.text)}</div>\`:''}</section>\`}
 function nrPlay(i){if(!need()||!NR)return;nrI=i;nra.src=\`\${W}/newsroom/audio?lang=\${NR.lang}&idx=\${NR.items[i].idx}\`;nra.play().then(()=>{nrPlaying=true;renderNR()}).catch(()=>{nrPlaying=false;renderNR();toast(hi?'ऑडियो नहीं चल पाया':'Could not play audio')});renderNR()}
 function nrToggle(){if(!need()||!NR)return;if(nrI<0)return nrPlay(0);if(nrPlaying){nra.pause()}else{nra.play().catch(()=>{})}}
 function stopNR(){try{nra.pause()}catch(e){}nrPlaying=false;nrI=-1}
+nra.addEventListener('timeupdate',()=>{const e=$('nrpr');if(e&&nra.duration)e.style.width=(nra.currentTime/nra.duration*100)+'%'});
 nra.addEventListener('play',()=>{nrPlaying=true;renderNR()});nra.addEventListener('pause',()=>{nrPlaying=false;renderNR()});
 nra.addEventListener('ended',()=>{if(NR&&nrI+1<NR.items.length)nrPlay(nrI+1);else{nrPlaying=false;nrI=-1;renderNR()}});
 /* ---------- search ---------- */
@@ -1215,11 +1222,12 @@ function parseJSONLoose(s) {
   if (m) { try { return JSON.parse(m[0]); } catch (e) { /* ignore */ } }
   return null;
 }
-async function sarvamTTS(env, text, lang) {
+async function sarvamTTS(env, text, lang, tone) {
+  const v = tone || { pace: 1.0, pitch: 0, temperature: 0.6 };
   const r = await fetch('https://api.sarvam.ai/text-to-speech', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-subscription-key': env.SARVAM_API_KEY },
-    body: JSON.stringify({ text: text.slice(0, 2400), language_code: lang === 'hi' ? 'hi-IN' : 'en-IN', model: env.SARVAM_MODEL || 'bulbul:v3', speaker: env.SARVAM_SPEAKER || 'priya', pace: 1.0, output_audio_codec: 'mp3' }),
+    body: JSON.stringify({ text: text.slice(0, 2400), language_code: lang === 'hi' ? 'hi-IN' : 'en-IN', model: env.SARVAM_MODEL || 'bulbul:v3', speaker: env.SARVAM_SPEAKER || 'priya', pace: v.pace, pitch: v.pitch, temperature: v.temperature, output_audio_codec: 'mp3', speech_sample_rate: 24000 }),
     signal: AbortSignal.timeout(30000),
   });
   if (!r.ok) throw new Error('sarvam ' + r.status + ' ' + (await r.text()).slice(0, 160));
@@ -1395,7 +1403,10 @@ async function adminTest(env) {
 }
 
 // ══ AAJ KA NEWSROOM: top 5 stories as audio, built once a day (05:30 IST), shown 6 AM–12 PM IST ═══
-const NR_INTRO = { hi: 'नमस्कार! यूरोपा लाइव में आपका स्वागत है। ये हैं आज की पाँच बड़ी खबरें।', en: "Hello! Welcome to Europa Live. Here are today's top five stories." };
+const NR_INTRO = { hi: 'सुप्रभात! मैं हूँ आपके साथ, यूरोपा लाइव के न्यूज़रूम में। तो चलिए, बिना देर किए, सुनते हैं आज की पाँच सबसे बड़ी खबरें।', en: "Good morning! You're listening to the Europa Live newsroom. So let's get right into it, here are the five biggest stories of the day." };
+const NR_OUTRO = { hi: 'तो ये थीं आज की पाँच बड़ी खबरें। ऐसी ही ताज़ा खबरों के लिए जुड़े रहिए यूरोपा लाइव के साथ। कल फिर मिलते हैं, सुबह छह बजे से दोपहर बारह बजे के बीच, एक नए न्यूज़रूम के साथ। तब तक अपना ख्याल रखिए। नमस्कार!', en: "And that was your Europa Live newsroom for today. Thank you so much for listening. Come back tomorrow, anytime between six A M and twelve noon, for a fresh bulletin. Until then, take care. Goodbye!" };
+// Sarvam voice settings per mood: more pace/pitch/temperature variety = less robotic
+const NR_TONE = { serious: { pace: 0.93, pitch: -0.05, temperature: 0.7 }, neutral: { pace: 1.0, pitch: 0, temperature: 0.75 }, upbeat: { pace: 1.06, pitch: 0.06, temperature: 0.8 }, warm: { pace: 0.98, pitch: 0.03, temperature: 0.75 } };
 async function pickTop5(env) {
   const row = await env.DB.prepare('SELECT data FROM news_cache WHERE lang=?').bind('en').first();
   const items = row ? JSON.parse(row.data).items : [];
@@ -1408,13 +1419,13 @@ async function pickTop5(env) {
 async function writeScript(env, top, lang) {
   const input = top.map((a, i) => (i + 1) + '. ' + a.title + ' — ' + a.description).join('\n');
   const raw = await groqChat(env, [
-    { role: 'system', content: 'You write a spoken news bulletin for Europa Live in ' + LANG_NAME[lang] + '. For each numbered story write: a short "headline" (max 10 words) and "text" = exactly 2 short spoken sentences (max 40 words). Use your own words and structure; do not copy the input sentences. Use ONLY the given facts: add no name, number or cause that is not in the input. Return JSON: {"items":[{"headline":"...","text":"..."}]} with exactly ' + top.length + ' items in the same order.' },
+    { role: 'system', content: 'You are a warm, expressive TV/radio news anchor for Europa Live, speaking in ' + LANG_NAME[lang] + '. Write the spoken news bulletin script for the numbered stories (exactly ' + top.length + ' items), as if talking to a friend over morning tea, never like reading a paper. For each story give: "headline" (max 10 words), "tone" (one of serious, neutral, upbeat) and "text" = 3 short spoken sentences (max 55 words). Rules: vary the sentence length; use natural spoken connectors and small human reactions where fitting (hindi examples: "सबसे पहले बात करते हैं…", "अब एक और अहम खबर…", "ये सुनकर थोड़ी राहत मिलती है", "ये वाकई चिंता की बात है", "और आख़िर में…"; english: "First up…", "Now, this one matters…", "That is a real worry", "And finally…"). Show suitable feeling: concern for tragedies or crises (serious), gladness for good news (upbeat), but never exaggerate or make jokes about sad events. Use short sentences with commas and full stops so the voice can breathe; no brackets, no bullet points, no emojis, no hashtags. For hindi write only in Devanagari, simple spoken Hindi, numbers as words where easy. Use your own words; do not copy the input sentences. Use ONLY the given facts: add no name, number, cause or opinion about people that is not in the input. Return JSON: {"items":[{"headline":"","tone":"","text":""}]} in the same order.' },
     { role: 'user', content: input },
-  ], { max: 1200, temp: 0.3, json: true });
+  ], { max: 1800, temp: 0.6, json: true });
   const j = parseJSONLoose(raw);
   const arr = j && Array.isArray(j.items) ? j.items : [];
   if (arr.length < top.length || arr.some((x, i) => i < top.length && (!x || !x.text))) throw new Error('script incomplete');
-  return arr.slice(0, top.length).map((x, i) => ({ headline: String(x.headline || top[i].title).slice(0, 140), text: String(x.text).trim() + (lang === 'hi' ? ' स्रोत: ' : ' Source: ') + top[i].source + '.' }));
+  return arr.slice(0, top.length).map((x, i) => ({ tone: NR_TONE[x.tone] ? x.tone : 'neutral', headline: String(x.headline || top[i].title).slice(0, 140), text: String(x.text).trim() + (lang === 'hi' ? ' ये खबर हमें मिली ' : ' This was reported by ') + top[i].source + (lang === 'hi' ? ' से।' : '.') }));
 }
 async function generateNewsroom(env, force) {
   if (!env.DB || !env.GROQ_API_KEY || !env.SARVAM_API_KEY) return { ok: false, why: 'GROQ_API_KEY or SARVAM_API_KEY missing' };
@@ -1423,13 +1434,13 @@ async function generateNewsroom(env, force) {
   let top = null;
   for (const lang of ['hi', 'en']) {
     const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM newsroom WHERE day=? AND lang=?').bind(day, lang).first();
-    if (!force && have && have.n >= 6) { report[lang] = 'already done'; continue; }
+    if (!force && have && have.n >= 7) { report[lang] = 'already done'; continue; }
     try {
       top = top || (await pickTop5(env));
       if (top.length < 3) { report[lang] = 'not enough stories'; continue; }
       const script = await writeScript(env, top, lang);
-      const segs = [{ title: lang === 'hi' ? 'परिचय' : 'Intro', text: NR_INTRO[lang] }].concat(script.map((s) => ({ title: s.headline, text: s.text })));
-      const audio = await Promise.all(segs.map((s) => sarvamTTS(env, s.text, lang)));
+      const segs = [{ title: '__intro', text: NR_INTRO[lang], tone: 'warm' }].concat(script.map((s) => ({ title: s.headline, text: s.text, tone: s.tone })), [{ title: '__outro', text: NR_OUTRO[lang], tone: 'warm' }]);
+      const audio = await Promise.all(segs.map((s) => sarvamTTS(env, s.text, lang, NR_TONE[s.tone])));
       const st = [env.DB.prepare('DELETE FROM newsroom WHERE day=? AND lang=?').bind(day, lang)];
       segs.forEach((s, i) => st.push(env.DB.prepare('INSERT INTO newsroom(day,lang,idx,title,text,audio) VALUES(?,?,?,?,?,?)').bind(day, lang, i, s.title, s.text, audio[i])));
       st.push(env.DB.prepare('DELETE FROM newsroom WHERE day<?').bind(day));

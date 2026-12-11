@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.3
+- Newsroom voice made human: warm anchor-style script with per-story mood (serious/neutral/upbeat) driving Sarvam pace, pitch and expressiveness.
+- New spoken intro and a closing outro in Hindi and English ("see you tomorrow, 6 AM to 12 noon").
+
 ## v4.2
 - Groq: the worker now asks your key which models it may use and picks one automatically (your key returned "model does not exist or no access" for the default ones). Works with gpt-oss models too. `/admin/test` also lists the models.
 
